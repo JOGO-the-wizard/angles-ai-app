@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Circle Geometry Academy — Central & Inscribed Angles, Arc Length</title>
+<style>
+  :root{
+    --bg:#14231F;
+    --bg-panel:#1C332C;
+    --bg-panel-2:#213A32;
+    --line:#3E5C52;
+    --line-soft:#2A453C;
+    --ink:#F4EFE6;
+    --ink-dim:#B9C7BF;
+    --central:#E8A33D;
+    --central-soft:#E8A33D33;
+    --inscribed:#E0637A;
+    --inscribed-soft:#E0637A33;
+    --arc:#63B6E0;
+    --arc-soft:#63B6E033;
+    --good:#7BC67E;
+    --bad:#E0637A;
+    --radius:14px;
+    --radius-sm:8px;
+    --font-display: Georgia, 'Times New Roman', ui-serif, serif;
+    --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif;
+    --font-mono: 'Courier New', ui-monospace, SFMono-Regular, Menlo, monospace;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      linear-gradient(var(--line-soft) 1px, transparent 1px) 0 0/40px 40px,
+      linear-gradient(90deg, var(--line-soft) 1px, transparent 1px) 0 0/40px 40px,
+      var(--bg);
+    color:var(--ink);
+    font-family:var(--font-body);
+    min-height:100vh;
+    -webkit-font-smoothing:antialiased;
+  }
+  body::before{
+    content:"";
+    position:fixed;inset:0;
+    background:radial-gradient(ellipse at 20% -10%, #2c4a40 0%, transparent 55%),
+               radial-gradient(ellipse at 100% 110%, #1a332c 0%, transparent 50%);
+    pointer-events:none;z-index:0;
+  }
+  #app{position:relative;z-index:1;min-height:100vh;display:flex;flex-direction:column;}
+  h1,h2,h3{font-family:var(--font-display);font-weight:700;margin:0 0 .4em;letter-spacing:.2px;}
+  p{line-height:1.6;color:var(--ink-dim);}
+  strong{color:var(--ink);}
+  .mono{font-family:var(--font-mono);}
+  button{font-family:var(--font-body);cursor:pointer;}
+  :focus-visible{outline:2px solid var(--arc);outline-offset:2px;}
+  @media (prefers-reduced-motion: reduce){ *{animation-duration:.001ms !important; transition-duration:.001ms !important;} }
+
+  /* ---------- NAV ---------- */
+  #topnav{
+    display:flex;align-items:center;gap:6px;
+    padding:12px 18px;background:rgba(20,35,31,.9);backdrop-filter:blur(6px);
+    border-bottom:1px solid var(--line);position:sticky;top:0;z-index:50;
+    flex-wrap:wrap;
+  }
+  .brand{font-family:var(--font-display);font-size:1.15rem;margin-right:auto;display:flex;align-items:center;gap:8px;color:var(--ink);}
+  .brand svg{display:block;}
+  .navstep{
+    display:flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;
+    background:transparent;border:1px solid transparent;color:var(--ink-dim);font-size:.85rem;
+    transition:.15s;white-space:nowrap;
+  }
+  .navstep .dot{width:7px;height:7px;border-radius:50%;background:var(--line);flex:none;}
+  .navstep.enabled{color:var(--ink);border-color:var(--line);}
+  .navstep.enabled:hover{background:var(--bg-panel-2);}
+  .navstep.active{background:var(--central-soft);border-color:var(--central);color:var(--ink);}
+  .navstep.active .dot{background:var(--central);}
+  .navstep.done .dot{background:var(--good);}
+  .navstep:disabled{opacity:.35;cursor:not-allowed;}
+
+  /* ---------- LAYOUT ---------- */
+  main{flex:1;display:flex;flex-direction:column;align-items:center;padding:28px 16px 60px;}
+  .page{width:100%;max-width:1080px;animation:fadeIn .35s ease;}
+  @keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  .hidden{display:none !important;}
+
+  .eyebrow{font-family:var(--font-mono);font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--arc);margin-bottom:8px;}
+  .card{
+    background:var(--bg-panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:24px;margin-bottom:20px;
+  }
+  .grid2{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;}
+  @media (max-width:820px){.grid2{grid-template-columns:1fr;}}
+
+  /* ---------- LANDING / LOGIN ---------- */
+  .hero{
+    display:grid;grid-template-columns:1fr 1fr;gap:36px;align-items:center;
+    padding:20px 4px 40px;
+  }
+  @media (max-width:900px){.hero{grid-template-columns:1fr;}}
+  .hero h1{font-size:clamp(2rem,4.4vw,3rem);line-height:1.08;}
+  .hero .tagline{font-size:1.05rem;max-width:46ch;}
+  .badgeline{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;}
+  .badgeline span{
+    font-family:var(--font-mono);font-size:.72rem;padding:5px 10px;border:1px solid var(--line);
+    border-radius:999px;color:var(--ink-dim);
+  }
+  .login-card{
+    background:var(--bg-panel);border:1px solid var(--line);border-radius:var(--radius);
+    padding:28px;box-shadow:0 30px 60px -30px rgba(0,0,0,.6);
+  }
+  .field{margin-bottom:16px;}
+  .field label{display:block;font-size:.78rem;font-family:var(--font-mono);letter-spacing:.05em;text-transform:uppercase;color:var(--ink-dim);margin-bottom:6px;}
+  .field input, .field select{
+    width:100%;padding:11px 12px;border-radius:var(--radius-sm);border:1px solid var(--line);
+    background:var(--bg);color:var(--ink);font-size:.98rem;font-family:var(--font-body);
+  }
+  .field input:focus, .field select:focus{border-color:var(--arc);}
+  .field small.err{display:none;color:var(--bad);font-size:.75rem;margin-top:5px;font-family:var(--font-mono);}
+  .field.invalid input, .field.invalid select{border-color:var(--bad);}
+  .field.invalid small.err{display:block;}
+
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;gap:8px;
+    padding:13px 22px;border-radius:999px;border:none;font-weight:700;font-size:.95rem;
+    background:var(--central);color:#20180a;transition:.15s;
+  }
+  .btn:hover{filter:brightness(1.08);transform:translateY(-1px);}
+  .btn:active{transform:translateY(0);}
+  .btn.secondary{background:transparent;border:1px solid var(--line);color:var(--ink);}
+  .btn.secondary:hover{background:var(--bg-panel-2);}
+  .btn.ghost{background:transparent;color:var(--ink-dim);border:1px dashed var(--line);}
+  .btn:disabled{opacity:.4;cursor:not-allowed;transform:none;}
+  .btn-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;}
+  .full{width:100%;}
+
+  /* ---------- SVG CIRCLE CONSOLE ---------- */
+  .console-wrap{display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start;}
+  .console-svg-box{flex:1 1 340px;min-width:280px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:10px;}
+  .console-svg-box svg{width:100%;height:auto;display:block;touch-action:none;}
+  .hud{flex:1 1 220px;min-width:220px;display:flex;flex-direction:column;gap:10px;}
+  .hud-row{
+    display:flex;justify-content:space-between;align-items:center;gap:10px;
+    padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-sm);
+  }
+  .hud-row .k{font-size:.78rem;color:var(--ink-dim);display:flex;align-items:center;gap:8px;}
+  .hud-row .swatch{width:10px;height:10px;border-radius:3px;flex:none;}
+  .hud-row .v{font-family:var(--font-mono);font-size:1rem;color:var(--ink);}
+  .modebar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+  .modebtn{
+    padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;
+    color:var(--ink-dim);font-size:.82rem;
+  }
+  .modebtn.on{color:var(--ink);border-color:currentColor;}
+  .modebtn[data-mode="central"].on{background:var(--central-soft);border-color:var(--central);color:var(--central);}
+  .modebtn[data-mode="inscribed"].on{background:var(--inscribed-soft);border-color:var(--inscribed);color:var(--inscribed);}
+  .modebtn[data-mode="arc"].on{background:var(--arc-soft);border-color:var(--arc);color:var(--arc);}
+  .modebtn[data-mode="all"].on{background:var(--bg-panel-2);border-color:var(--ink-dim);}
+
+  .slider-row{display:flex;align-items:center;gap:10px;margin-top:6px;}
+  .slider-row input[type=range]{flex:1;accent-color:var(--arc);}
+  .slider-row .val{font-family:var(--font-mono);font-size:.85rem;width:52px;text-align:right;}
+
+  /* ---------- LESSON ---------- */
+  .concept-block{display:flex;gap:22px;flex-wrap:wrap;align-items:flex-start;margin-top:10px;}
+  .concept-diagram{flex:0 0 260px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius);padding:12px;}
+  .concept-diagram svg{width:100%;height:auto;display:block;}
+  .concept-text{flex:1 1 300px;min-width:260px;}
+  .formula-box{
+    font-family:var(--font-mono);background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--arc);
+    padding:12px 14px;border-radius:var(--radius-sm);margin:12px 0;font-size:1.02rem;color:var(--ink);
+  }
+  .steps{list-style:none;margin:12px 0 0;padding:0;}
+  .steps li{
+    padding:10px 12px;border-left:2px solid var(--line);margin-bottom:2px;padding-left:14px;
+    position:relative;color:var(--ink-dim);font-size:.92rem;
+  }
+  .steps li strong{color:var(--ink);}
+  .lesson-nav-dots{display:flex;gap:8px;margin:18px 0;}
+  .lesson-nav-dots button{width:10px;height:10px;border-radius:50%;border:none;background:var(--line);padding:0;}
+  .lesson-nav-dots button.on{background:var(--central);width:26px;border-radius:6px;}
+
+  /* ---------- QUIZ ---------- */
+  .quiz-top{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:16px;}
+  .progress-bar{flex:1;min-width:160px;height:8px;background:var(--bg);border-radius:999px;overflow:hidden;border:1px solid var(--line);}
+  .progress-bar .fill{height:100%;background:linear-gradient(90deg,var(--central),var(--arc));width:0%;transition:width .35s;}
+  .stat-pills{display:flex;gap:10px;flex-wrap:wrap;}
+  .pill{font-family:var(--font-mono);font-size:.78rem;padding:6px 11px;border:1px solid var(--line);border-radius:999px;color:var(--ink-dim);}
+  .qtag{display:inline-block;font-family:var(--font-mono);font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;
+    padding:3px 9px;border-radius:999px;margin-bottom:12px;}
+  .qtag.central{background:var(--central-soft);color:var(--central);}
+  .qtag.inscribed{background:var(--inscribed-soft);color:var(--inscribed);}
+  .qtag.arc{background:var(--arc-soft);color:var(--arc);}
+  .qtag.concept{background:var(--bg-panel-2);color:var(--ink-dim);}
+  .qprompt{font-size:1.15rem;margin:6px 0 18px;color:var(--ink);}
+  .options{display:grid;gap:10px;}
+  .opt{
+    text-align:left;padding:13px 16px;border-radius:var(--radius-sm);border:1px solid var(--line);
+    background:var(--bg);color:var(--ink);font-size:.96rem;transition:.15s;
+  }
+  .opt:hover:not(:disabled){border-color:var(--arc);background:var(--bg-panel-2);}
+  .opt.correct{border-color:var(--good);background:#7bc67e22;}
+  .opt.incorrect{border-color:var(--bad);background:#e0637a22;}
+  .opt:disabled{cursor:default;}
+  .numeric-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;}
+  .numeric-row input{
+    padding:12px 14px;border-radius:var(--radius-sm);border:1px solid var(--line);background:var(--bg);
+    color:var(--ink);font-family:var(--font-mono);font-size:1rem;width:160px;
+  }
+  .feedback{
+    margin-top:16px;padding:14px 16px;border-radius:var(--radius-sm);border:1px solid var(--line);
+    display:none;
+  }
+  .feedback.show{display:block;animation:fadeIn .25s ease;}
+  .feedback.correct{border-color:var(--good);background:#7bc67e14;}
+  .feedback.incorrect{border-color:var(--bad);background:#e0637a14;}
+  .feedback h4{margin:0 0 6px;font-family:var(--font-body);font-size:.95rem;}
+  .feedback.correct h4{color:var(--good);}
+  .feedback.incorrect h4{color:var(--bad);}
+
+  /* ---------- RESULTS ---------- */
+  .score-hero{text-align:center;padding:20px 10px 8px;}
+  .score-big{font-family:var(--font-display);font-size:clamp(3rem,10vw,5rem);line-height:1;color:var(--central);}
+  .breakdown{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin-top:18px;}
+  .bd-card{background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-sm);padding:14px;text-align:center;}
+  .bd-card .n{font-family:var(--font-mono);font-size:1.4rem;color:var(--ink);}
+  .bd-card .l{font-size:.78rem;color:var(--ink-dim);margin-top:4px;}
+  .badges-row{display:flex;gap:12px;flex-wrap:wrap;margin-top:20px;}
+  .badge-chip{
+    display:flex;align-items:center;gap:8px;padding:9px 14px;border-radius:999px;
+    background:var(--bg-panel-2);border:1px solid var(--line);font-size:.85rem;
+  }
+  .badge-chip.locked{opacity:.35;}
+
+  footer{text-align:center;padding:20px;color:var(--ink-dim);font-size:.78rem;font-family:var(--font-mono);}
+
+  .note-box{
+    background:var(--bg);border:1px dashed var(--line);border-radius:var(--radius-sm);
+    padding:12px 14px;font-size:.85rem;color:var(--ink-dim);margin-top:16px;
+  }
+  .note-box strong{color:var(--arc);}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <nav id="topnav" aria-label="Course progress">
+    <div class="brand">
+      <svg width="22" height="22" viewBox="0 0 22 22"><circle cx="11" cy="11" r="9" fill="none" stroke="#E8A33D" stroke-width="2"/><circle cx="11" cy="2" r="1.6" fill="#63B6E0"/></svg>
+      Circle Geometry Academy
+    </div>
+    <button class="navstep" data-page="login">Log in</button>
+    <button class="navstep" data-page="lesson" disabled>Lesson</button>
+    <button class="navstep" data-page="learn" disabled>Let's Learn</button>
+    <button class="navstep" data-page="quiz" disabled>Quiz</button>
+    <button class="navstep" data-page="results" disabled>Results</button>
+  </nav>
+
+  <main>
+
+    <!-- ===================== PAGE: LOGIN / LANDING ===================== -->
+    <section class="page" id="page-login">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Geometry · Circles · Grade 9–10</div>
+          <h1>Angles are just arcs<br>wearing different hats.</h1>
+          <p class="tagline">A hands-on studio for mastering <strong>central angles</strong>, <strong>inscribed angles</strong>, and <strong>arc length</strong> — drag the points, watch the theorems prove themselves, then put it to the test.</p>
+          <div class="badgeline">
+            <span>Interactive circle console</span>
+            <span>Worked examples</span>
+            <span>Randomized quiz</span>
+            <span>Instant feedback</span>
+          </div>
+        </div>
+        <div class="login-card">
+          <div class="eyebrow" style="margin-bottom:2px;">Start your session</div>
+          <h2 style="font-size:1.3rem;">Tell us who's learning</h2>
+          <p style="margin-bottom:14px;font-size:.88rem;">Used only to personalize this session on this device.</p>
+          <div id="loginForm">
+            <div class="field" id="f-name">
+              <label for="in-name">Full name</label>
+              <input id="in-name" type="text" placeholder="e.g. Maria Santos" autocomplete="name">
+              <small class="err">Please enter your name.</small>
+            </div>
+            <div class="field" id="f-gender">
+              <label for="in-gender">Gender</label>
+              <select id="in-gender">
+                <option value="">Select…</option>
+                <option>Female</option>
+                <option>Male</option>
+                <option>Non-binary</option>
+                <option>Prefer not to say</option>
+              </select>
+              <small class="err">Please make a selection.</small>
+            </div>
+            <div class="field" id="f-nationality">
+              <label for="in-nationality">Nationality</label>
+              <select id="in-nationality">
+                <option value="">Select…</option>
+              </select>
+              <small class="err">Please select your nationality.</small>
+            </div>
+            <button type="button" id="beginBtn" class="btn full">Begin the lesson →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== PAGE: LESSON ===================== -->
+    <section class="page hidden" id="page-lesson">
+      <div class="eyebrow">Lesson 1 of 1</div>
+      <h1 id="lesson-greeting">Welcome!</h1>
+      <p>Three ideas, one circle. Read through each concept below — every diagram matches the live console you'll get to drive yourself on the next page.</p>
+
+      <div class="lesson-nav-dots" id="lessonDots"></div>
+
+      <div class="card" data-concept="0">
+        <span class="qtag central">Concept 1</span>
+        <h2>Central Angle</h2>
+        <div class="concept-block">
+          <div class="concept-diagram" id="diagram-central"></div>
+          <div class="concept-text">
+            <p>A <strong>central angle</strong> is an angle whose <strong>vertex sits at the center</strong> of the circle, formed by two radii. The measure of a central angle is always <strong>equal to the measure of the arc it intercepts</strong>.</p>
+            <div class="formula-box">m∠ central = m(arc AB)</div>
+            <p><strong>Worked example</strong></p>
+            <ul class="steps">
+              <li><strong>Given:</strong> Radius OA and OB form a central angle, and arc AB measures 84°.</li>
+              <li><strong>Find:</strong> m∠AOB</li>
+              <li><strong>Reasoning:</strong> A central angle's measure always equals the measure of its intercepted arc.</li>
+              <li><strong>Answer:</strong> m∠AOB = 84°</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-concept="1">
+        <span class="qtag inscribed">Concept 2</span>
+        <h2>Inscribed Angle</h2>
+        <div class="concept-block">
+          <div class="concept-diagram" id="diagram-inscribed"></div>
+          <div class="concept-text">
+            <p>An <strong>inscribed angle</strong> has its <strong>vertex on the circle itself</strong>, with both sides passing through two other points on the circle. The <strong>Inscribed Angle Theorem</strong> says an inscribed angle is always <strong>half</strong> the measure of the central angle (and the arc) that subtends the same arc.</p>
+            <div class="formula-box">m∠ inscribed = ½ · m(arc AB) = ½ · m∠ central</div>
+            <p><strong>Worked example</strong></p>
+            <ul class="steps">
+              <li><strong>Given:</strong> Arc AB (not containing C) measures 84°. Point C sits on the major arc.</li>
+              <li><strong>Find:</strong> m∠ACB</li>
+              <li><strong>Reasoning:</strong> Inscribed Angle Theorem: inscribed angle = ½ × intercepted arc.</li>
+              <li><strong>Calculation:</strong> m∠ACB = ½ × 84° = 42°</li>
+              <li><strong>Answer:</strong> m∠ACB = 42°</li>
+            </ul>
+            <p style="margin-top:8px;"><em>Corollary worth remembering:</em> any inscribed angle that intercepts a semicircle (a diameter) is exactly 90°.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" data-concept="2">
+        <span class="qtag arc">Concept 3</span>
+        <h2>Arc Length</h2>
+        <div class="concept-block">
+          <div class="concept-diagram" id="diagram-arc"></div>
+          <div class="concept-text">
+            <p>Arc length is the actual <strong>distance along the curve</strong> of the circle between two points — not a degree measure, but a length in the same units as the radius. It's the fraction of the full circumference that the central angle "cuts out."</p>
+            <div class="formula-box">s = (θ / 360°) × 2πr</div>
+            <p><strong>Worked example</strong></p>
+            <ul class="steps">
+              <li><strong>Given:</strong> radius r = 6 cm, central angle θ = 84°</li>
+              <li><strong>Find:</strong> arc length s</li>
+              <li><strong>Formula:</strong> s = (θ/360) × 2πr</li>
+              <li><strong>Substitution:</strong> s = (84/360) × 2π(6)</li>
+              <li><strong>Calculation:</strong> s = 0.2333 × 37.699 ≈ 8.80</li>
+              <li><strong>Answer:</strong> s ≈ 8.80 cm</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn" id="toLearnBtn">Continue to Let's Learn →</button>
+      </div>
+    </section>
+
+    <!-- ===================== PAGE: LEARN (INTERACTIVE) ===================== -->
+    <section class="page hidden" id="page-learn">
+      <div class="eyebrow">Interactive Studio</div>
+      <h1>Let's Learn — drag the circle</h1>
+      <p>Drag points <strong>A</strong>, <strong>B</strong>, and <strong>C</strong> around the circle, and slide the radius. Watch the central angle, inscribed angle, and arc length update together in real time.</p>
+
+      <div class="card">
+        <div class="modebar" id="modebar">
+          <button class="modebtn on" data-mode="all">All three</button>
+          <button class="modebtn" data-mode="central">Central angle</button>
+          <button class="modebtn" data-mode="inscribed">Inscribed angle</button>
+          <button class="modebtn" data-mode="arc">Arc length</button>
+        </div>
+        <div class="console-wrap">
+          <div class="console-svg-box">
+            <svg id="learnSvg" viewBox="0 0 320 320" role="img" aria-label="Interactive circle with draggable points A, B, C"></svg>
+          </div>
+          <div class="hud">
+            <div class="hud-row"><span class="k"><span class="swatch" style="background:var(--central)"></span>Central ∠AOB</span><span class="v" id="hud-central">—</span></div>
+            <div class="hud-row"><span class="k"><span class="swatch" style="background:var(--inscribed)"></span>Inscribed ∠ACB</span><span class="v" id="hud-inscribed">—</span></div>
+            <div class="hud-row"><span class="k"><span class="swatch" style="background:var(--arc)"></span>Arc length AB</span><span class="v" id="hud-arc">—</span></div>
+            <div class="hud-row"><span class="k">Arc AB (minor)</span><span class="v" id="hud-arcdeg">—</span></div>
+            <div style="padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:var(--radius-sm);">
+              <label style="font-size:.78rem;color:var(--ink-dim);font-family:var(--font-mono);">RADIUS (units)</label>
+              <div class="slider-row">
+                <input type="range" id="radiusSlider" min="40" max="130" value="110">
+                <span class="val" id="radiusVal">110</span>
+              </div>
+            </div>
+            <div class="note-box" id="learnExplain">Drag point <strong>A</strong> or <strong>B</strong> to change the arc. The central angle equals the arc's degree measure — always.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn secondary" id="backToLessonBtn">← Back to Lesson</button>
+        <button class="btn" id="toQuizBtn">I'm ready — start the Quiz →</button>
+      </div>
+    </section>
+
+    <!-- ===================== PAGE: QUIZ ===================== -->
+    <section class="page hidden" id="page-quiz">
+      <div class="eyebrow">Assessment</div>
+      <h1>Quiz — 10 questions</h1>
+
+      <div class="quiz-top">
+        <div class="progress-bar"><div class="fill" id="quizProgressFill"></div></div>
+        <div class="stat-pills">
+          <span class="pill" id="pill-qnum">Q 1 / 10</span>
+          <span class="pill" id="pill-score">Score 0</span>
+          <span class="pill" id="pill-streak">Streak 0</span>
+        </div>
+      </div>
+
+      <div class="card" id="quizCard">
+        <!-- filled by JS -->
+      </div>
+    </section>
+
+    <!-- ===================== PAGE: RESULTS ===================== -->
+    <section class="page hidden" id="page-results">
+      <div class="eyebrow">Session Complete</div>
+      <h1 id="resultsGreeting">Nice work!</h1>
+
+      <div class="card score-hero">
+        <div class="score-big" id="resultScore">0/10</div>
+        <p id="resultSummaryLine">—</p>
+      </div>
+
+      <div class="card">
+        <h3>Breakdown by topic</h3>
+        <div class="breakdown">
+          <div class="bd-card"><div class="n" id="bd-central">0/0</div><div class="l">Central Angle</div></div>
+          <div class="bd-card"><div class="n" id="bd-inscribed">0/0</div><div class="l">Inscribed Angle</div></div>
+          <div class="bd-card"><div class="n" id="bd-arc">0/0</div><div class="l">Arc Length</div></div>
+          <div class="bd-card"><div class="n" id="bd-streak">0</div><div class="l">Best Streak</div></div>
+        </div>
+        <h3 style="margin-top:22px;">Badges</h3>
+        <div class="badges-row" id="badgesRow"></div>
+      </div>
+
+      <div class="card">
+        <h3>Save your results</h3>
+        <p>Download a summary file of this attempt, then upload it to your Google Drive (or any cloud folder) to keep a record.</p>
+        <div class="btn-row" style="margin-top:8px;">
+          <button class="btn" id="downloadResultsBtn">⬇ Download results (.json)</button>
+          <button class="btn secondary" id="retryQuizBtn">↻ Retake the quiz</button>
+          <button class="btn ghost" id="backToLearnBtn">← Back to Let's Learn</button>
+        </div>
+        <div class="note-box">
+          <strong>About Google Drive:</strong> this app is a single offline HTML file, so it can't sign in to your Google account on its own. Downloading the file and dragging it into Drive (or Drive's "Upload" button) takes about five seconds and keeps your data entirely private to you.
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>Circle Geometry Academy · Built for Geometry students · Concepts: Central Angle Theorem · Inscribed Angle Theorem · Arc Length Formula</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ===================== CONSTANTS ===================== */
+  const COUNTRIES = ["Philippines","United States","United Kingdom","Canada","Australia","India","Singapore","Malaysia","Indonesia","Japan","South Korea","China","Vietnam","Thailand","Nigeria","South Africa","Kenya","Egypt","Germany","France","Spain","Italy","Netherlands","Brazil","Mexico","Argentina","New Zealand","United Arab Emirates","Saudi Arabia","Pakistan","Bangladesh","Other"];
+  const COLORS = { central:"#E8A33D", inscribed:"#E0637A", arc:"#63B6E0", line:"#3E5C52", ink:"#F4EFE6" };
+
+  /* ===================== STATE ===================== */
+  const STORAGE_KEY = "circleGeoAcademy_v1";
+  let state = {
+    user:{ name:"", gender:"", nationality:"" },
+    page:"login",
+    unlocked:{ login:true, lesson:false, learn:false, quiz:false, results:false },
+    learn:{ A:20, B:110, C:250, r:110, mode:"all" },
+    quiz:{ questions:[], index:0, correct:0, streak:0, bestStreak:0, byTopic:{central:{c:0,t:0},inscribed:{c:0,t:0},arc:{c:0,t:0}}, answered:false, finished:false },
+    progress:{ bestScore:0, attempts:0 }
+  };
+
+  function loadState(){
+    try{
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if(raw){
+        const saved = JSON.parse(raw);
+        if(saved.user) state.user = saved.user;
+        if(saved.progress) state.progress = saved.progress;
+      }
+    }catch(e){ /* localStorage unavailable — continue with defaults */ }
+  }
+  function saveState(){
+    try{
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ user:state.user, progress:state.progress }));
+    }catch(e){ /* ignore quota / privacy-mode errors */ }
+  }
+
+  /* ===================== NAV ===================== */
+  const PAGES = ["login","lesson","learn","quiz","results"];
+  function goTo(page){
+    if(!state.unlocked[page]) return;
+    state.page = page;
+    PAGES.forEach(p=>{
+      document.getElementById("page-"+p).classList.toggle("hidden", p!==page);
+    });
+    document.querySelectorAll(".navstep").forEach(btn=>{
+      const p = btn.dataset.page;
+      btn.classList.toggle("active", p===page);
+      btn.classList.toggle("enabled", !!state.unlocked[p]);
+      btn.classList.toggle("done", PAGES.indexOf(p) < PAGES.indexOf(page) && state.unlocked[p]);
+      btn.disabled = !state.unlocked[p];
+    });
+    if(page==="learn") renderLearnConsole();
+    if(page==="lesson") renderStaticDiagrams();
+    window.scrollTo({top:0,behavior:"smooth"});
+  }
+  document.querySelectorAll(".navstep").forEach(btn=>{
+    btn.addEventListener("click", ()=>goTo(btn.dataset.page));
+  });
+
+  /* ===================== GEOMETRY HELPERS ===================== */
+  function pointOnCircle(cx,cy,r,deg){
+    const rad = deg*Math.PI/180;
+    return { x: cx + r*Math.cos(rad), y: cy + r*Math.sin(rad) };
+  }
+  function angleOfPoint(cx,cy,x,y){
+    let deg = Math.atan2(y-cy, x-cx) * 180/Math.PI;
+    if(deg<0) deg += 360;
+    return deg;
+  }
+  function norm360(d){ d = d % 360; if(d<0) d+=360; return d; }
+  function minorArc(aDeg,bDeg){
+    let diff = Math.abs(norm360(aDeg) - norm360(bDeg));
+    if(diff>180) diff = 360-diff;
+    return diff;
+  }
+  function arcNotContaining(aDeg,bDeg,cDeg){
+    aDeg=norm360(aDeg); bDeg=norm360(bDeg); cDeg=norm360(cDeg);
+    let arc1 = norm360(bDeg-aDeg);
+    let cRel = norm360(cDeg-aDeg);
+    const inArc1 = cRel>0 && cRel<arc1;
+    return inArc1 ? (360-arc1) : arc1;
+  }
+
+  /* ===================== SVG BUILDER (shared) ===================== */
+  function svgEl(tag, attrs){
+    const el = document.createElementNS("http://www.w3.org/2000/svg", tag);
+    for(const k in attrs) el.setAttribute(k, attrs[k]);
+    return el;
+  }
+  function describeArcPath(cx,cy,r,startDeg,endDeg){
+    const s = pointOnCircle(cx,cy,r,startDeg);
+    const e = pointOnCircle(cx,cy,r,endDeg);
+    let delta = norm360(endDeg-startDeg);
+    const largeArc = delta>180?1:0;
+    return `M ${s.x} ${s.y} A ${r} ${r} 0 ${largeArc} 1 ${e.x} ${e.y}`;
+  }
+
+  /* ===================== STATIC LESSON DIAGRAMS ===================== */
+  function renderStaticDiagrams(){
+    buildStaticDiagram("diagram-central", 84, "central");
+    buildStaticDiagram("diagram-inscribed", 84, "inscribed");
+    buildStaticDiagram("diagram-arc", 84, "arc");
+  }
+  function buildStaticDiagram(containerId, arcDeg, focus){
+    const box = document.getElementById(containerId);
+    if(!box) return;
+    box.innerHTML="";
+    const size=240, cx=size/2, cy=size/2, r=85;
+    const svg = svgEl("svg",{viewBox:`0 0 ${size} ${size}`, width:"100%"});
+    svg.appendChild(svgEl("circle",{cx,cy,r,fill:"none",stroke:COLORS.line,"stroke-width":2}));
+    const aDeg = 270 - arcDeg/2, bDeg = 270 + arcDeg/2;
+    const A = pointOnCircle(cx,cy,r,aDeg), B = pointOnCircle(cx,cy,r,bDeg);
+
+    if(focus==="central"){
+      const arcData = describeArcPath(cx,cy,r,aDeg,bDeg);
+      const wedge = svgEl("path",{d:`M ${cx} ${cy} L ${A.x} ${A.y} A ${r} ${r} 0 0 1 ${B.x} ${B.y} Z`, fill:COLORS.central+"33", stroke:"none"});
+      svg.appendChild(wedge);
+      svg.appendChild(svgEl("line",{x1:cx,y1:cy,x2:A.x,y2:A.y,stroke:COLORS.central,"stroke-width":2.5}));
+      svg.appendChild(svgEl("line",{x1:cx,y1:cy,x2:B.x,y2:B.y,stroke:COLORS.central,"stroke-width":2.5}));
+      const lbl = pointOnCircle(cx,cy,28,270);
+      const t = svgEl("text",{x:lbl.x,y:lbl.y,fill:COLORS.central,"font-size":13,"text-anchor":"middle","font-family":"monospace"}); t.textContent=arcDeg+"°"; svg.appendChild(t);
+    } else if(focus==="inscribed"){
+      const cDeg=90;
+      const C = pointOnCircle(cx,cy,r,cDeg);
+      svg.appendChild(svgEl("line",{x1:C.x,y1:C.y,x2:A.x,y2:A.y,stroke:COLORS.inscribed,"stroke-width":2.5}));
+      svg.appendChild(svgEl("line",{x1:C.x,y1:C.y,x2:B.x,y2:B.y,stroke:COLORS.inscribed,"stroke-width":2.5}));
+      svg.appendChild(svgEl("path",{d:describeArcPath(cx,cy,r,aDeg,bDeg),fill:"none",stroke:COLORS.central,"stroke-width":3,"stroke-dasharray":"4 3"}));
+      [["C",C],["A",A],["B",B]].forEach(function(pair){
+        const lab=pair[0], p=pair[1];
+        svg.appendChild(svgEl("circle",{cx:p.x,cy:p.y,r:4,fill:COLORS.ink}));
+        const t=svgEl("text",{x:p.x+(lab==="C"?0:8),y:p.y+(lab==="C"?-8:4),fill:COLORS.ink,"font-size":12,"font-family":"monospace"});t.textContent=lab;svg.appendChild(t);
+      });
+      const half = pointOnCircle(cx,cy,26,90);
+      const t2=svgEl("text",{x:half.x,y:half.y,fill:COLORS.inscribed,"font-size":12,"text-anchor":"middle","font-family":"monospace"});t2.textContent=(arcDeg/2)+"°";svg.appendChild(t2);
+    } else if(focus==="arc"){
+      svg.appendChild(svgEl("path",{d:describeArcPath(cx,cy,r,aDeg,bDeg),fill:"none",stroke:COLORS.arc,"stroke-width":5,"stroke-linecap":"round"}));
+      svg.appendChild(svgEl("line",{x1:cx,y1:cy,x2:A.x,y2:A.y,stroke:COLORS.line,"stroke-width":1.5,"stroke-dasharray":"3 3"}));
+      svg.appendChild(svgEl("line",{x1:cx,y1:cy,x2:B.x,y2:B.y,stroke:COLORS.line,"stroke-width":1.5,"stroke-dasharray":"3 3"}));
+      const mid = pointOnCircle(cx,cy,r+16,270);
+      const t=svgEl("text",{x:mid.x,y:mid.y,fill:COLORS.arc,"font-size":12,"text-anchor":"middle","font-family":"monospace"});t.textContent="arc s";svg.appendChild(t);
+    }
+    [["A",A],["B",B]].forEach(function(pair){
+      const lab=pair[0], p=pair[1];
+      svg.appendChild(svgEl("circle",{cx:p.x,cy:p.y,r:4,fill:COLORS.ink}));
+      const t=svgEl("text",{x:p.x+8,y:p.y+4,fill:COLORS.ink,"font-size":12,"font-family":"monospace"});t.textContent=lab;svg.appendChild(t);
+    });
+    svg.appendChild(svgEl("circle",{cx,cy,r:3,fill:COLORS.ink}));
+    box.appendChild(svg);
+  }
+
+  /* ===================== LEARN — INTERACTIVE CONSOLE ===================== */
+  const learnSvg = document.getElementById("learnSvg");
+  const CX=160, CY=160;
+  let dragTarget = null;
+
+  function renderLearnConsole(){
+    const A=state.learn.A, B=state.learn.B, C=state.learn.C, r=state.learn.r, mode=state.learn.mode;
+    learnSvg.innerHTML="";
+    learnSvg.appendChild(svgEl("circle",{cx:CX,cy:CY,r,fill:"none",stroke:COLORS.line,"stroke-width":2}));
+
+    const pA = pointOnCircle(CX,CY,r,A);
+    const pB = pointOnCircle(CX,CY,r,B);
+    const pC = pointOnCircle(CX,CY,r,C);
+
+    const centralDeg = minorArc(A,B);
+    const arcABmeasureAtC = arcNotContaining(A,B,C);
+    const inscribedDeg = arcABmeasureAtC/2;
+    const arcLen = (centralDeg/360)*2*Math.PI*r;
+
+    let start=A, end=B;
+    let delta = norm360(end-start);
+    if(delta>180){ start=B; end=A; }
+
+    if(mode==="all"||mode==="arc"){
+      learnSvg.appendChild(svgEl("path",{d:describeArcPath(CX,CY,r,start,end), fill:"none", stroke:COLORS.arc,"stroke-width":6,"stroke-linecap":"round", opacity:.9}));
+    }
+
+    if(mode==="all"||mode==="central"){
+      const sP = pointOnCircle(CX,CY,r,start);
+      learnSvg.appendChild(svgEl("path",{d:`M ${CX} ${CY} L ${sP.x} ${sP.y} A ${r} ${r} 0 0 1 ${pointOnCircle(CX,CY,r,end).x} ${pointOnCircle(CX,CY,r,end).y} Z`, fill:COLORS.central+"2e", stroke:"none"}));
+      learnSvg.appendChild(svgEl("line",{x1:CX,y1:CY,x2:pA.x,y2:pA.y,stroke:COLORS.central,"stroke-width":2}));
+      learnSvg.appendChild(svgEl("line",{x1:CX,y1:CY,x2:pB.x,y2:pB.y,stroke:COLORS.central,"stroke-width":2}));
+    }
+
+    if(mode==="all"||mode==="inscribed"){
+      learnSvg.appendChild(svgEl("line",{x1:pC.x,y1:pC.y,x2:pA.x,y2:pA.y,stroke:COLORS.inscribed,"stroke-width":2}));
+      learnSvg.appendChild(svgEl("line",{x1:pC.x,y1:pC.y,x2:pB.x,y2:pB.y,stroke:COLORS.inscribed,"stroke-width":2}));
+    }
+
+    learnSvg.appendChild(svgEl("circle",{cx:CX,cy:CY,r:3,fill:COLORS.ink}));
+    const oLabel = svgEl("text",{x:CX+6,y:CY-6,fill:COLORS.ink,"font-size":11,"font-family":"monospace"}); oLabel.textContent="O"; learnSvg.appendChild(oLabel);
+
+    addDraggable(pA,"A",COLORS.central,"A");
+    addDraggable(pB,"B",COLORS.central,"B");
+    if(mode==="all"||mode==="inscribed") addDraggable(pC,"C",COLORS.inscribed,"C");
+
+    document.getElementById("hud-central").textContent = centralDeg.toFixed(1)+"°";
+    document.getElementById("hud-inscribed").textContent = (mode==="all"||mode==="inscribed") ? inscribedDeg.toFixed(1)+"°" : "—";
+    document.getElementById("hud-arc").textContent = (mode==="all"||mode==="arc") ? arcLen.toFixed(2)+" u" : "—";
+    document.getElementById("hud-arcdeg").textContent = centralDeg.toFixed(1)+"°";
+    document.getElementById("radiusVal").textContent = r;
+
+    const explainEl = document.getElementById("learnExplain");
+    if(mode==="central"){
+      explainEl.innerHTML = "The central angle &ang;AOB = <strong>"+centralDeg.toFixed(1)+"&deg;</strong> &mdash; exactly equal to arc AB. Drag A or B and watch both numbers move together.";
+    } else if(mode==="inscribed"){
+      explainEl.innerHTML = "&ang;ACB = <strong>"+inscribedDeg.toFixed(1)+"&deg;</strong>, half of the "+arcABmeasureAtC.toFixed(1)+"&deg; arc AB (the arc not containing C). Drag C anywhere on the major arc &mdash; the inscribed angle won't change, because it always intercepts the same arc.";
+    } else if(mode==="arc"){
+      explainEl.innerHTML = "Arc length s = (&theta;/360)&times;2&pi;r = ("+centralDeg.toFixed(1)+"/360)&times;2&pi;&times;"+r+" &approx; <strong>"+arcLen.toFixed(2)+" units</strong>. Slide the radius to see length change even if the angle stays fixed.";
+    } else {
+      explainEl.innerHTML = "Central &ang;AOB = <strong>"+centralDeg.toFixed(1)+"&deg;</strong>, Inscribed &ang;ACB = <strong>"+inscribedDeg.toFixed(1)+"&deg;</strong> (always half), Arc length &approx; <strong>"+arcLen.toFixed(2)+" units</strong>.";
+    }
+  }
+
+  function addDraggable(p,label,color,key){
+    const g = svgEl("g",{tabindex:"0", style:"cursor:grab;", "aria-label":"Point "+label+", draggable"});
+    g.appendChild(svgEl("circle",{cx:p.x,cy:p.y,r:11,fill:color,opacity:.18}));
+    g.appendChild(svgEl("circle",{cx:p.x,cy:p.y,r:6,fill:color,stroke:"#14231F","stroke-width":2}));
+    const t=svgEl("text",{x:p.x+10,y:p.y-8,fill:COLORS.ink,"font-size":13,"font-family":"monospace","font-weight":"bold"});
+    t.textContent=label; g.appendChild(t);
+    g.addEventListener("pointerdown",function(e){ dragTarget=key; if(e.target.setPointerCapture) e.target.setPointerCapture(e.pointerId); });
+    g.addEventListener("keydown",function(e){
+      const step=3;
+      if(e.key==="ArrowLeft"){ state.learn[key]=norm360(state.learn[key]-step); renderLearnConsole(); }
+      if(e.key==="ArrowRight"){ state.learn[key]=norm360(state.learn[key]+step); renderLearnConsole(); }
+    });
+    learnSvg.appendChild(g);
+  }
+  learnSvg.addEventListener("pointermove",function(e){
+    if(!dragTarget) return;
+    const rect = learnSvg.getBoundingClientRect();
+    const scaleX = 320/rect.width, scaleY = 320/rect.height;
+    const x = (e.clientX-rect.left)*scaleX;
+    const y = (e.clientY-rect.top)*scaleY;
+    const deg = angleOfPoint(CX,CY,x,y);
+    state.learn[dragTarget] = deg;
+    renderLearnConsole();
+  });
+  window.addEventListener("pointerup",function(){ dragTarget=null; });
+
+  document.getElementById("radiusSlider").addEventListener("input",function(e){
+    state.learn.r = parseInt(e.target.value,10);
+    renderLearnConsole();
+  });
+  document.getElementById("modebar").addEventListener("click",function(e){
+    const btn = e.target.closest(".modebtn");
+    if(!btn) return;
+    state.learn.mode = btn.dataset.mode;
+    document.querySelectorAll(".modebtn").forEach(function(b){ b.classList.toggle("on", b===btn); });
+    renderLearnConsole();
+  });
+
+  /* ===================== QUIZ ENGINE ===================== */
+  function rnd(min,max,step){ step=step||1; const n=Math.floor((max-min)/step)+1; return min+step*Math.floor(Math.random()*n); }
+  function pick(arr){ return arr[Math.floor(Math.random()*arr.length)]; }
+  function round2(n){ return Math.round(n*100)/100; }
+
+  function genQuestion(id){
+    const type = pick(["arcFromCentral","centralFromArc","inscribedFromCentral","centralFromInscribed","arcLenFromAngle","angleFromArcLen","concept"]);
+    const r = rnd(3,12,1);
+    const theta = rnd(20,160,4);
+    if(type==="arcFromCentral"){
+      const s = round2((theta/360)*2*Math.PI*r);
+      return {
+        id:id, topic:"arc", kind:"numeric", tolerance:0.15,
+        prompt:"A circle has radius "+r+" units. A central angle measures "+theta+"°. What is the length of the intercepted arc? (round to 2 decimals, use π ≈ 3.14159)",
+        answer:s,
+        explain:"s = (θ/360)×2πr = ("+theta+"/360)×2π("+r+") = "+s+" units."
+      };
+    }
+    if(type==="centralFromArc"){
+      const s = round2((theta/360)*2*Math.PI*r);
+      return {
+        id:id, topic:"arc", kind:"numeric", tolerance:1.5,
+        prompt:"An arc of length "+s+" units lies on a circle of radius "+r+" units. What is the central angle, in degrees, that intercepts this arc? (round to nearest degree)",
+        answer: Math.round(theta),
+        explain:"θ = (s / 2πr) × 360 = ("+s+" / "+round2(2*Math.PI*r)+") × 360 ≈ "+Math.round(theta)+"°."
+      };
+    }
+    if(type==="inscribedFromCentral"){
+      const opts = shuffle([theta/2, theta, theta*2, theta/2+(theta%4===0?5:4)]).map(function(n){return round2(n);});
+      return {
+        id:id, topic:"inscribed", kind:"mc",
+        prompt:"Central angle ∠AOB measures "+theta+"°. Point C lies on the major arc AB. What is m∠ACB (the inscribed angle intercepting the same arc)?",
+        options: uniqueOptions(opts, theta/2).map(function(v){return v+"°";}),
+        answer: (theta/2)+"°",
+        explain:"Inscribed Angle Theorem: an inscribed angle is half its intercepted arc. m∠ACB = ½ × "+theta+"° = "+(theta/2)+"°."
+      };
+    }
+    if(type==="centralFromInscribed"){
+      const insc = theta/2;
+      const opts = shuffle([theta, insc, theta*2, theta+(theta%8===0?8:6)]).map(function(n){return round2(n);});
+      return {
+        id:id, topic:"central", kind:"mc",
+        prompt:"Inscribed angle ∠ACB measures "+insc+"°, intercepting arc AB. What is the measure of central angle ∠AOB for the same arc?",
+        options: uniqueOptions(opts, theta).map(function(v){return v+"°";}),
+        answer: theta+"°",
+        explain:"Since inscribed angle = ½ × central angle, central angle = 2 × "+insc+"° = "+theta+"°."
+      };
+    }
+    if(type==="arcLenFromAngle"){
+      const s = round2((theta/360)*2*Math.PI*r);
+      const distract = shuffle([s, round2(s*2), round2(s/2), round2(s+2)]);
+      return {
+        id:id, topic:"arc", kind:"mc",
+        prompt:"Radius = "+r+" units, central angle = "+theta+"°. Which is closest to the arc length?",
+        options: uniqueOptions(distract, s).map(function(v){return v+" units";}),
+        answer: s+" units",
+        explain:"s = (θ/360)×2πr = ("+theta+"/360)×2π("+r+") ≈ "+s+" units."
+      };
+    }
+    if(type==="angleFromArcLen"){
+      return {
+        id:id, topic:"central", kind:"numeric", tolerance:1.5,
+        prompt:"Arc AB measures "+theta+"°. What is the measure, in degrees, of central angle ∠AOB that intercepts arc AB?",
+        answer: theta,
+        explain:"A central angle's measure always equals the measure of the arc it intercepts: m∠AOB = "+theta+"°."
+      };
+    }
+    const concepts = [
+      { prompt:"Where is the vertex of an inscribed angle located?", options:["At the center of the circle","On the circle itself","Outside the circle","At the midpoint of a chord"], answer:"On the circle itself", explain:"By definition, an inscribed angle's vertex lies on the circle, with its two sides as chords." },
+      { prompt:"An inscribed angle that intercepts a semicircle (its intercepted arc is a diameter) always measures:", options:["45°","60°","90°","180°"], answer:"90°", explain:"Since the semicircle arc is 180°, the inscribed angle is half of that: 90°. This is the Right Angle / Thales' corollary." },
+      { prompt:"If two inscribed angles intercept the same arc, they are:", options:["Always congruent","Always supplementary","Always complementary","Unrelated"], answer:"Always congruent", explain:"Any inscribed angle intercepting the same arc has the same measure — half of that fixed arc." },
+      { prompt:"A central angle's vertex is located:", options:["On the circle","At the center of the circle","Outside the circle","On the diameter only"], answer:"At the center of the circle", explain:"By definition, a central angle has its vertex at the circle's center, formed by two radii." },
+      { prompt:"Arc length is measured in:", options:["Degrees","The same linear units as the radius","Radians only","Square units"], answer:"The same linear units as the radius", explain:"Arc length is a distance along the curve, so it shares linear units with the radius (cm, m, etc.) — unlike arc measure, which is in degrees." }
+    ];
+    const c = pick(concepts);
+    return { id:id, topic:"concept", kind:"mc", prompt:c.prompt, options:shuffle(c.options.slice()), answer:c.answer, explain:c.explain };
+  }
+  function uniqueOptions(arr, correctVal){
+    let set = Array.from(new Set(arr.map(String)));
+    if(set.indexOf(String(correctVal))===-1) set[0]=String(correctVal);
+    while(set.length<3) set.push(String(Number(set[0])+(1+set.length)));
+    return shuffle(set.slice(0,4));
+  }
+  function shuffle(arr){ for(let i=arr.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const tmp=arr[i]; arr[i]=arr[j]; arr[j]=tmp; } return arr; }
+
+  function startQuiz(){
+    state.quiz = { questions:[], index:0, correct:0, streak:0, bestStreak:0, byTopic:{central:{c:0,t:0},inscribed:{c:0,t:0},arc:{c:0,t:0}}, answered:false, finished:false };
+    for(let i=0;i<10;i++) state.quiz.questions.push(genQuestion(i));
+    renderQuizQuestion();
+  }
+
+  function renderQuizQuestion(){
+    const q = state.quiz.questions[state.quiz.index];
+    const card = document.getElementById("quizCard");
+    const tagClass = q.topic;
+    const tagLabel = q.topic==="central"?"Central Angle":q.topic==="inscribed"?"Inscribed Angle":q.topic==="arc"?"Arc Length":"Concept";
+    let inner = '<span class="qtag '+tagClass+'">'+tagLabel+'</span><div class="qprompt">'+q.prompt+'</div>';
+    if(q.kind==="mc"){
+      inner += '<div class="options" id="optionsWrap">';
+      q.options.forEach(function(opt){ inner += '<button class="opt" data-val="'+opt.replace(/"/g,'&quot;')+'">'+opt+'</button>'; });
+      inner += '</div>';
+    } else {
+      inner += '<div class="numeric-row"><input type="text" inputmode="decimal" id="numInput" placeholder="Your answer"><button class="btn" id="submitNumBtn">Submit</button></div>';
+    }
+    inner += '<div class="feedback" id="qFeedback"></div><div class="btn-row"><button class="btn secondary hidden" id="nextQBtn">Next question →</button></div>';
+    card.innerHTML = inner;
+
+    document.getElementById("pill-qnum").textContent = "Q "+(state.quiz.index+1)+" / 10";
+    document.getElementById("pill-score").textContent = "Score "+state.quiz.correct;
+    document.getElementById("pill-streak").textContent = "Streak "+state.quiz.streak;
+    document.getElementById("quizProgressFill").style.width = (state.quiz.index/10*100)+"%";
+
+    if(q.kind==="mc"){
+      document.getElementById("optionsWrap").addEventListener("click",function(e){
+        const btn = e.target.closest(".opt");
+        if(!btn || state.quiz.answered) return;
+        submitAnswer(btn.dataset.val, q);
+      });
+    } else {
+      const submit = function(){
+        if(state.quiz.answered) return;
+        const val = document.getElementById("numInput").value.trim();
+        if(val==="") return;
+        submitAnswer(val, q);
+      };
+      document.getElementById("submitNumBtn").addEventListener("click", submit);
+      document.getElementById("numInput").addEventListener("keydown",function(e){ if(e.key==="Enter") submit(); });
+    }
+    document.getElementById("nextQBtn").addEventListener("click", function(){
+      state.quiz.index++;
+      state.quiz.answered=false;
+      if(state.quiz.index>=10){ finishQuiz(); } else { renderQuizQuestion(); }
+    });
+  }
+
+  function submitAnswer(rawVal, q){
+    state.quiz.answered = true;
+    let isCorrect;
+    if(q.kind==="mc"){
+      isCorrect = (rawVal === q.answer);
+      document.querySelectorAll(".opt").forEach(function(b){
+        b.disabled = true;
+        if(b.dataset.val === q.answer) b.classList.add("correct");
+        else if(b.dataset.val === rawVal && !isCorrect) b.classList.add("incorrect");
+      });
+    } else {
+      const num = parseFloat(rawVal);
+      isCorrect = !isNaN(num) && Math.abs(num - q.answer) <= (q.tolerance||0.1);
+      document.getElementById("numInput").disabled = true;
+      document.getElementById("submitNumBtn").disabled = true;
+    }
+    const fb = document.getElementById("qFeedback");
+    fb.classList.add("show", isCorrect?"correct":"incorrect");
+    fb.innerHTML = "<h4>"+(isCorrect? "✓ Correct!" : "✗ Not quite")+"</h4><p style='margin:0;color:var(--ink-dim);font-size:.9rem;'>"+q.explain+((!isCorrect && q.kind==='numeric')?(" The correct answer is "+q.answer+"."):"")+"</p>";
+    document.getElementById("nextQBtn").classList.remove("hidden");
+
+    if(isCorrect){ state.quiz.correct++; state.quiz.streak++; state.quiz.bestStreak=Math.max(state.quiz.bestStreak,state.quiz.streak); }
+    else { state.quiz.streak=0; }
+    const topicKey = (q.topic==="concept") ? null : q.topic;
+    if(topicKey){ state.quiz.byTopic[topicKey].t++; if(isCorrect) state.quiz.byTopic[topicKey].c++; }
+    document.getElementById("pill-score").textContent = "Score "+state.quiz.correct;
+    document.getElementById("pill-streak").textContent = "Streak "+state.quiz.streak;
+  }
+
+  function finishQuiz(){
+    state.quiz.finished = true;
+    state.progress.attempts++;
+    state.progress.bestScore = Math.max(state.progress.bestScore, state.quiz.correct);
+    saveState();
+    state.unlocked.results = true;
+    renderResults();
+    goTo("results");
+  }
+
+  /* ===================== RESULTS ===================== */
+  function renderResults(){
+    const q = state.quiz;
+    document.getElementById("resultsGreeting").textContent = "Nice work, "+(state.user.name.split(" ")[0]||"there")+"!";
+    document.getElementById("resultScore").textContent = q.correct+"/10";
+    const pct = Math.round(q.correct/10*100);
+    let line = pct>=90?"Outstanding — you've mastered central & inscribed angles and arc length.":
+               pct>=70?"Solid grasp of the concepts, with a little room to sharpen up.":
+               pct>=50?"You're getting there — revisit the Lesson and Let's Learn pages, then try again.":
+               "Let's go back to the interactive console and rebuild the fundamentals.";
+    document.getElementById("resultSummaryLine").textContent = pct+"% correct. "+line;
+
+    document.getElementById("bd-central").textContent = q.byTopic.central.c+"/"+(q.byTopic.central.t||0);
+    document.getElementById("bd-inscribed").textContent = q.byTopic.inscribed.c+"/"+(q.byTopic.inscribed.t||0);
+    document.getElementById("bd-arc").textContent = q.byTopic.arc.c+"/"+(q.byTopic.arc.t||0);
+    document.getElementById("bd-streak").textContent = q.bestStreak;
+
+    const badges = [
+      { name:"Perfect Score", earned: q.correct===10 },
+      { name:"Central Master", earned: q.byTopic.central.t>0 && q.byTopic.central.c===q.byTopic.central.t },
+      { name:"Inscribed Pro", earned: q.byTopic.inscribed.t>0 && q.byTopic.inscribed.c===q.byTopic.inscribed.t },
+      { name:"Arc Wizard", earned: q.byTopic.arc.t>0 && q.byTopic.arc.c===q.byTopic.arc.t },
+      { name:"Streak ≥ 5", earned: q.bestStreak>=5 }
+    ];
+    document.getElementById("badgesRow").innerHTML = badges.map(function(b){
+      return '<span class="badge-chip '+(b.earned?'':'locked')+'">'+(b.earned?'🏅':'🔒')+' '+b.name+'</span>';
+    }).join("");
+  }
+
+  document.getElementById("downloadResultsBtn").addEventListener("click", function(){
+    const q = state.quiz;
+    const payload = {
+      generatedAt: new Date().toISOString(),
+      student: state.user,
+      score: q.correct+"/10",
+      percentage: Math.round(q.correct/10*100),
+      bestStreak: q.bestStreak,
+      breakdown: q.byTopic,
+      answers: q.questions.map(function(qq){ return { question: qq.prompt, topic: qq.topic, correctAnswer: qq.answer }; })
+    };
+    const blob = new Blob([JSON.stringify(payload,null,2)], {type:"application/json"});
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    const safeName = (state.user.name||"student").replace(/[^a-z0-9]+/gi,"_");
+    a.href = url; a.download = "circle-geometry-results_"+safeName+".json";
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+  document.getElementById("retryQuizBtn").addEventListener("click", function(){ startQuiz(); goTo("quiz"); });
+  document.getElementById("backToLearnBtn").addEventListener("click", function(){ goTo("learn"); });
+
+  /* ===================== LOGIN FORM ===================== */
+  const nationalitySelect = document.getElementById("in-nationality");
+  COUNTRIES.forEach(function(c){
+    const opt = document.createElement("option"); opt.value=c; opt.textContent=c; nationalitySelect.appendChild(opt);
+  });
+
+  function submitLogin(e){
+    if(e && e.preventDefault) e.preventDefault();
+    const name = document.getElementById("in-name").value.trim();
+    const gender = document.getElementById("in-gender").value;
+    const nationality = document.getElementById("in-nationality").value;
+    let valid = true;
+    toggleFieldError("f-name", name.length<2); if(name.length<2) valid=false;
+    toggleFieldError("f-gender", !gender); if(!gender) valid=false;
+    toggleFieldError("f-nationality", !nationality); if(!nationality) valid=false;
+    if(!valid){
+      const firstInvalid = document.querySelector("#loginForm .field.invalid input, #loginForm .field.invalid select");
+      if(firstInvalid) firstInvalid.focus();
+      return;
+    }
+
+    state.user = { name:name, gender:gender, nationality:nationality };
+    saveState();
+    state.unlocked.lesson = true;
+    state.unlocked.learn = true;
+    state.unlocked.quiz = true;
+    document.getElementById("lesson-greeting").textContent = "Welcome, "+name.split(" ")[0]+"!";
+    goTo("lesson");
+  }
+  document.getElementById("beginBtn").addEventListener("click", submitLogin);
+  ["in-name","in-gender","in-nationality"].forEach(function(id){
+    document.getElementById(id).addEventListener("keydown", function(e){
+      if(e.key==="Enter"){ e.preventDefault(); submitLogin(e); }
+    });
+  });
+  function toggleFieldError(id, isInvalid){
+    document.getElementById(id).classList.toggle("invalid", !!isInvalid);
+  }
+
+  document.getElementById("toLearnBtn").addEventListener("click", function(){ goTo("learn"); });
+  document.getElementById("backToLessonBtn").addEventListener("click", function(){ goTo("lesson"); });
+  document.getElementById("toQuizBtn").addEventListener("click", function(){ startQuiz(); goTo("quiz"); });
+
+  /* ===================== LESSON SCROLL DOTS ===================== */
+  function buildLessonDots(){
+    const dotsBox = document.getElementById("lessonDots");
+    dotsBox.innerHTML="";
+    const cards = document.querySelectorAll("#page-lesson .card[data-concept]");
+    cards.forEach(function(c,i){
+      const b = document.createElement("button");
+      b.setAttribute("aria-label","Jump to concept "+(i+1));
+      b.addEventListener("click", function(){ c.scrollIntoView({behavior:"smooth", block:"start"}); });
+      dotsBox.appendChild(b);
+    });
+    if(window.IntersectionObserver){
+      const obs = new IntersectionObserver(function(entries){
+        entries.forEach(function(en){
+          if(en.isIntersecting){
+            const idx = Array.from(cards).indexOf(en.target);
+            dotsBox.querySelectorAll("button").forEach(function(b,i){ b.classList.toggle("on", i===idx); });
+          }
+        });
+      },{threshold:0.5});
+      cards.forEach(function(c){ obs.observe(c); });
+    }
+  }
+
+  /* ===================== INIT ===================== */
+  loadState();
+  buildLessonDots();
+  goTo("login");
+
+})();
+</script>
+</body>
+</html>
